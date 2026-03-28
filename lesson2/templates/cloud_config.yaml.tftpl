@@ -1,0 +1,15 @@
+#cloud-config
+hostname: ${hostname}
+fqdn: ${hostname}.${domain}
+prefer_fqdn_over_hostname: true
+users:
+  - default
+%{ for parameter_key, parameter_value in vm_users ~}
+  - name: ${parameter_key}
+    primary_group: ${parameter_value.group}
+    lock_password: true
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ${parameter_value.ssh_authorized_key}
+%{ endfor ~}
